@@ -13,13 +13,26 @@
       <section class="flashcard" aria-live="polite">
         <p class="eyebrow">Japanese Flashcard</p>
         <div class="card-face">
-          <ruby id="kanji-text">
-            <span>読込中</span>
-            <rt>よみこみちゅう</rt>
-          </ruby>
+          <div id="kanji-text" class="ruby-text">
+            <ruby>
+              <span>読込中</span>
+              <rt>よみこみちゅう</rt>
+            </ruby>
+          </div>
           <p id="definition" class="definition" hidden></p>
         </div>
       </section>
+
+      <form id="generate-form" class="generator">
+        <input
+          id="sentence-input"
+          type="text"
+          value="日本語が大好きです"
+          placeholder="日本語の文を入力..."
+          aria-label="Japanese sentence"
+        />
+        <button id="generate-button" type="submit">Generate</button>
+      </form>
 
       <div class="actions" aria-label="Flashcard controls">
         <button id="flip-button" type="button">Flip</button>

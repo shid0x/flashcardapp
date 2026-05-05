@@ -5,32 +5,61 @@ let definitionEl;
 let statusEl;
 let flipButtonEl;
 let nextButtonEl;
+let generateFormEl;
+let generateButtonEl;
+let sentenceInputEl;
 
-function setCardView(view) {
-  const kanjiSpan = document.createElement("span");
-  const readingEl = document.createElement("rt");
+function renderRubySegments(segments) {
+  const fragment = document.createDocumentFragment();
 
-  kanjiSpan.textContent = view.card.kanji_text;
-  readingEl.textContent = view.card.reading;
+  for (const segment of segments) {
+    if (segment.reading) {
+      const rubyEl = document.createElement("ruby");
+      const textEl = document.createElement("span");
+      const readingEl = document.createElement("rt");
 
-  kanjiTextEl.replaceChildren(kanjiSpan, readingEl);
-  definitionEl.textContent = view.card.definition;
-  definitionEl.hidden = !view.show_definition;
-  statusEl.textContent = view.show_definition ? "Definition shown" : "";
+      textEl.textContent = segment.text;
+      readingEl.textContent = segment.reading;
+      rubyEl.replaceChildren(textEl, readingEl);
+      fragment.append(rubyEl);
+    } else {
+      fragment.append(document.createTextNode(segment.text));
+    }
+  }
+
+  kanjiTextEl.replaceChildren(fragment);
 }
 
-async function runCommand(commandName) {
+function setCardView(view, statusText = "") {
+  renderRubySegments(view.ruby_segments);
+  definitionEl.textContent = view.card.definition;
+  definitionEl.hidden = !view.show_definition;
+  statusEl.textContent =
+    statusText || (view.show_definition ? "Definition shown" : "");
+}
+
+function setBusy(isBusy) {
   flipButtonEl.disabled = true;
   nextButtonEl.disabled = true;
+  generateButtonEl.disabled = true;
+
+  if (!isBusy) {
+    flipButtonEl.disabled = false;
+    nextButtonEl.disabled = false;
+    generateButtonEl.disabled = false;
+  }
+}
+
+async function runCommand(commandName, args = {}, statusText = "") {
+  setBusy(true);
 
   try {
-    const view = await invoke(commandName);
-    setCardView(view);
+    const view = await invoke(commandName, args);
+    setCardView(view, statusText);
   } catch (error) {
     statusEl.textContent = String(error);
   } finally {
-    flipButtonEl.disabled = false;
-    nextButtonEl.disabled = false;
+    setBusy(false);
   }
 }
 
@@ -40,9 +69,20 @@ window.addEventListener("DOMContentLoaded", () => {
   statusEl = document.querySelector("#status");
   flipButtonEl = document.querySelector("#flip-button");
   nextButtonEl = document.querySelector("#next-button");
+  generateFormEl = document.querySelector("#generate-form");
+  generateButtonEl = document.querySelector("#generate-button");
+  sentenceInputEl = document.querySelector("#sentence-input");
 
   flipButtonEl.addEventListener("click", () => runCommand("flip_card"));
   nextButtonEl.addEventListener("click", () => runCommand("next_card"));
+  generateFormEl.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runCommand(
+      "generate_furigana_preview",
+      { sentence: sentenceInputEl.value },
+      "Generated preview",
+    );
+  });
 
   runCommand("get_current_card");
 });

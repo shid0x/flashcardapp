@@ -21,14 +21,31 @@ body {
   margin: 0;
 }
 
+input,
+button {
+  border-radius: 8px;
+  font: inherit;
+}
+
+input {
+  width: min(68vw, 420px);
+  border: 1px solid #b7c7bd;
+  padding: 0.75rem 0.9rem;
+  color: #17201b;
+  background: #fbfdfb;
+}
+
+input:focus {
+  border-color: #375e48;
+  outline: 2px solid rgba(55, 94, 72, 0.18);
+}
+
 button {
   min-width: 96px;
   border: 1px solid #273a31;
-  border-radius: 8px;
   padding: 0.75rem 1.15rem;
   color: #f8fbf8;
   background: #273a31;
-  font: inherit;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -89,11 +106,15 @@ button:disabled {
   place-items: center;
 }
 
-ruby {
+.ruby-text {
   color: #102018;
   font-size: 3rem;
   font-weight: 800;
   line-height: 1.45;
+}
+
+ruby {
+  color: #102018;
 }
 
 rt {
@@ -120,6 +141,14 @@ rt {
   gap: 0.75rem;
 }
 
+.generator {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(92vw, 560px);
+}
+
 .status {
   min-height: 1.5rem;
   margin: 0;
@@ -137,7 +166,7 @@ rt {
     padding: 1.5rem;
   }
 
-  ruby {
+  .ruby-text {
     font-size: 2.5rem;
   }
 }
