@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Furigana Flashcards</title>
+    <script type="module" src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <main class="app-shell">
+      <section class="flashcard" aria-live="polite">
+        <p class="eyebrow">Japanese Flashcard</p>
+        <div class="card-face">
+          <ruby id="kanji-text">
+            <span>読込中</span>
+            <rt>よみこみちゅう</rt>
+          </ruby>
+          <p id="definition" class="definition" hidden></p>
+        </div>
+      </section>
+
+      <div class="actions" aria-label="Flashcard controls">
+        <button id="flip-button" type="button">Flip</button>
+        <button id="next-button" type="button">Next</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </main>
+  </body>
+</html>
