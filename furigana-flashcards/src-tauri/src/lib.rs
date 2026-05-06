@@ -3,8 +3,9 @@ use lindera::mode::Mode;
 use lindera::segmenter::Segmenter;
 use lindera::tokenizer::Tokenizer;
 use serde::Serialize;
-use std::sync::Mutex;
-use tauri::State;
+use tauri_plugin_sql::{Migration, MigrationKind};
+
+const DATABASE_URL: &str = "sqlite:flashcards.db";
 
 #[derive(Clone, Serialize)]
 struct Flashcard {
@@ -25,55 +26,6 @@ struct FlashcardView {
 struct RubySegment {
     text: String,
     reading: Option<String>,
-}
-
-struct DeckState {
-    cards: Vec<Flashcard>,
-    current_index: usize,
-    show_definition: bool,
-}
-
-struct AppState {
-    deck: Mutex<DeckState>,
-}
-
-fn sample_cards() -> Vec<Flashcard> {
-    vec![
-        Flashcard {
-            id: 1,
-            kanji_text: "日本語".into(),
-            reading: String::new(),
-            definition: "Japanese language".into(),
-        },
-        Flashcard {
-            id: 2,
-            kanji_text: "勉強".into(),
-            reading: String::new(),
-            definition: "Study; diligence".into(),
-        },
-        Flashcard {
-            id: 3,
-            kanji_text: "図書館".into(),
-            reading: String::new(),
-            definition: "Library".into(),
-        },
-    ]
-}
-
-fn flashcard_view(deck: &DeckState) -> Result<FlashcardView, String> {
-    let mut card = deck
-        .cards
-        .get(deck.current_index)
-        .cloned()
-        .ok_or_else(|| "No flashcards are available.".to_string())?;
-    let ruby_segments = generate_ruby_segments(&card.kanji_text)?;
-    card.reading = reading_from_segments(&ruby_segments);
-
-    Ok(FlashcardView {
-        card,
-        ruby_segments,
-        show_definition: deck.show_definition,
-    })
 }
 
 fn generate_ruby_segments(input: &str) -> Result<Vec<RubySegment>, String> {
@@ -145,39 +97,8 @@ fn katakana_to_hiragana(input: &str) -> String {
 }
 
 #[tauri::command]
-fn get_current_card(state: State<'_, AppState>) -> Result<FlashcardView, String> {
-    let deck = state
-        .deck
-        .lock()
-        .map_err(|_| "Failed to access flashcard state.".to_string())?;
-
-    flashcard_view(&deck)
-}
-
-#[tauri::command]
-fn flip_card(state: State<'_, AppState>) -> Result<FlashcardView, String> {
-    let mut deck = state
-        .deck
-        .lock()
-        .map_err(|_| "Failed to access flashcard state.".to_string())?;
-
-    deck.show_definition = !deck.show_definition;
-    flashcard_view(&deck)
-}
-
-#[tauri::command]
-fn next_card(state: State<'_, AppState>) -> Result<FlashcardView, String> {
-    let mut deck = state
-        .deck
-        .lock()
-        .map_err(|_| "Failed to access flashcard state.".to_string())?;
-
-    if !deck.cards.is_empty() {
-        deck.current_index = (deck.current_index + 1) % deck.cards.len();
-    }
-    deck.show_definition = false;
-
-    flashcard_view(&deck)
+fn generate_ruby_segments_for_sentence(sentence: &str) -> Result<Vec<RubySegment>, String> {
+    generate_ruby_segments(sentence)
 }
 
 #[tauri::command]
@@ -198,21 +119,46 @@ fn generate_furigana_preview(sentence: &str) -> Result<FlashcardView, String> {
     })
 }
 
+fn migrations() -> Vec<Migration> {
+    vec![Migration {
+        version: 1,
+        description: "create_decks_and_cards",
+        sql: r#"
+            CREATE TABLE IF NOT EXISTS decks (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS cards (
+                id INTEGER PRIMARY KEY,
+                deck_id INTEGER NOT NULL,
+                kanji_text TEXT NOT NULL,
+                reading TEXT NOT NULL DEFAULT '',
+                definition TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(deck_id) REFERENCES decks(id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_cards_deck_id ON cards(deck_id);
+        "#,
+        kind: MigrationKind::Up,
+    }]
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .manage(AppState {
-            deck: Mutex::new(DeckState {
-                cards: sample_cards(),
-                current_index: 0,
-                show_definition: false,
-            }),
-        })
+        .plugin(
+            tauri_plugin_sql::Builder::default()
+                .add_migrations(DATABASE_URL, migrations())
+                .build(),
+        )
         .invoke_handler(tauri::generate_handler![
-            get_current_card,
-            flip_card,
-            next_card,
+            generate_ruby_segments_for_sentence,
             generate_furigana_preview
         ])
         .run(tauri::generate_context!())

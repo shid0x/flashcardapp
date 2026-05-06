@@ -9,36 +9,69 @@
   </head>
 
   <body>
-    <main class="app-shell">
-      <section class="flashcard" aria-live="polite">
-        <p class="eyebrow">Japanese Flashcard</p>
-        <div class="card-face">
-          <div id="kanji-text" class="ruby-text">
-            <ruby>
-              <span>読込中</span>
-              <rt>よみこみちゅう</rt>
-            </ruby>
-          </div>
-          <p id="definition" class="definition" hidden></p>
+    <main class="app-layout">
+      <aside class="deck-sidebar" aria-label="Deck manager">
+        <div class="sidebar-header">
+          <h1>Decks</h1>
+          <button id="create-deck-button" type="button">New</button>
         </div>
+        <div id="deck-list" class="deck-list"></div>
+      </aside>
+
+      <section class="workspace">
+        <section id="welcome-panel" class="welcome-panel" hidden>
+          <p class="eyebrow">Deck Manager</p>
+          <h2>Select a deck to edit cards or start a review session.</h2>
+        </section>
+
+        <section id="study-panel" class="study-panel" aria-live="polite" hidden>
+          <div class="panel-header">
+            <p class="eyebrow">Study</p>
+            <h2 id="selected-deck-title">No deck selected</h2>
+          </div>
+
+          <div class="flashcard">
+            <div id="kanji-text" class="ruby-text">Create a deck to begin</div>
+            <p id="definition" class="definition" hidden></p>
+          </div>
+
+          <div class="actions" aria-label="Flashcard controls">
+            <button id="flip-button" type="button">Flip</button>
+            <button id="next-button" type="button">Next</button>
+            <button id="back-to-cards-button" type="button">Back to Cards</button>
+          </div>
+        </section>
+
+        <section id="editor-panel" class="editor-panel" hidden>
+          <div class="panel-header editor-header">
+            <div>
+              <p class="eyebrow">Edit Mode</p>
+              <h2>Cards</h2>
+            </div>
+            <div class="editor-actions">
+              <button id="start-review-button" type="button">Start Review</button>
+              <button id="add-card-button" type="button">Add Card</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Japanese</th>
+                  <th>Reading</th>
+                  <th>Definition</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="card-table-body"></tbody>
+            </table>
+          </div>
+          <p id="empty-state" class="empty-state"></p>
+        </section>
+
+        <p id="status" class="status" role="status"></p>
       </section>
-
-      <form id="generate-form" class="generator">
-        <input
-          id="sentence-input"
-          type="text"
-          value="日本語が大好きです"
-          placeholder="日本語の文を入力..."
-          aria-label="Japanese sentence"
-        />
-        <button id="generate-button" type="submit">Generate</button>
-      </form>
-
-      <div class="actions" aria-label="Flashcard controls">
-        <button id="flip-button" type="button">Flip</button>
-        <button id="next-button" type="button">Next</button>
-      </div>
-      <p id="status" class="status" role="status"></p>
     </main>
   </body>
 </html>
